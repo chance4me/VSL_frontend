@@ -3,7 +3,8 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Personalized Astrology VSL',
-  description: 'Your personalized natal chart reading',
+  description: 'Your personalized natal chart reading - Discover your Sun, Rising, and Moon signs',
+  keywords: ['astrology', 'natal chart', 'horoscope', 'birth chart', 'personalized reading'],
 }
 
 export default function RootLayout({
@@ -13,7 +14,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="antialiased">
+        {children}
+      </body>
     </html>
   )
 }
