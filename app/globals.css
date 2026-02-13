@@ -7,8 +7,55 @@
   --foreground: #ffffff;
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    @apply bg-cosmic-dark text-foreground;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .text-gradient {
+    @apply bg-gradient-to-r from-star-yellow via-star-gold to-star-orange bg-clip-text text-transparent;
+  }
+  
+  .bg-cosmic-gradient {
+    @apply bg-gradient-to-br from-cosmic-dark via-cosmic-darker to-cosmic-dark;
+  }
+  
+  .glow-effect {
+    @apply shadow-[0_0_20px_rgba(251,191,36,0.3)];
+  }
+  
+  .glow-effect-blue {
+    @apply shadow-[0_0_20px_rgba(59,130,246,0.3)];
+  }
+  
+  .glow-effect-purple {
+    @apply shadow-[0_0_20px_rgba(168,85,247,0.3)];
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+  
+  .animation-delay-400 {
+    animation-delay: 400ms;
+  }
+  
+  .animation-delay-600 {
+    animation-delay: 600ms;
+  }
 }
