@@ -12,77 +12,112 @@ interface SubtitleRendererProps {
 let globalSubtitleInstance: string | null = null
 
 export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRendererProps) {
-  const { scenes, currentScene, setCurrentSubtitle, ttsAudio } = useVSLStore()
+  const { scenes, currentScene, currentScreen, setCurrentSubtitle, ttsAudio, isPlaying } = useVSLStore()
   const [displayedSubtitle, setDisplayedSubtitle] = useState<Subtitle | null>(null)
   const [audioTime, setAudioTime] = useState<number>(0)
   const audioTimeRef = useRef<number>(0)
   const lastSubtitleIdRef = useRef<string | null>(null)
   const lastSceneRef = useRef<number>(-1)
+  const lastScreenRef = useRef<number>(-1)
   const instanceIdRef = useRef<string>(`subtitle-${Math.random().toString(36).substr(2, 9)}`)
   const audioElementRef = useRef<HTMLAudioElement | null>(null)
+  const cumulativeTimeRef = useRef<number>(0)
 
   const currentSceneData = scenes[currentScene]
+  const currentScreenData = currentSceneData?.screens?.[currentScreen]
 
   useEffect(() => {
-    const audioElements = document.querySelectorAll('audio')
-    if (audioElements.length > 0) {
-      audioElementRef.current = audioElements[0] as HTMLAudioElement
-      
-      const updateAudioTime = () => {
-        if (audioElementRef.current && !audioElementRef.current.paused) {
-          const currentAudioTime = audioElementRef.current.currentTime
-          audioTimeRef.current = currentAudioTime
+    const getAudioElement = () => {
+      if (typeof window !== 'undefined' && (window as any).__vslAudioRef) {
+        return (window as any).__vslAudioRef.current
+      }
+      const audioElements = document.querySelectorAll('audio')
+      return audioElements.length > 0 ? audioElements[0] as HTMLAudioElement : null
+    }
+
+    const audio = getAudioElement()
+    if (!audio) {
+      return
+    }
+
+    audioElementRef.current = audio
+    
+    const updateAudioTime = () => {
+      if (audio && !audio.paused) {
+        const currentAudioTime = audio.currentTime
+        audioTimeRef.current = currentAudioTime
+        if (currentAudioTime > 0) {
           setAudioTime(currentAudioTime)
         }
       }
+    }
 
-      const interval = setInterval(updateAudioTime, 100)
-      audioElementRef.current.addEventListener('timeupdate', updateAudioTime)
+    const handleTimeUpdate = () => updateAudioTime()
+    const handlePlay = () => {
+      audioTimeRef.current = 0
+      cumulativeTimeRef.current = 0
+      updateAudioTime()
+    }
+    const handlePlaying = () => updateAudioTime()
 
-      return () => {
-        clearInterval(interval)
-        if (audioElementRef.current) {
-          audioElementRef.current.removeEventListener('timeupdate', updateAudioTime)
-        }
+    const interval = setInterval(updateAudioTime, 50)
+    audio.addEventListener('timeupdate', handleTimeUpdate)
+    audio.addEventListener('play', handlePlay)
+    audio.addEventListener('playing', handlePlaying)
+
+    return () => {
+      clearInterval(interval)
+      if (audio) {
+        audio.removeEventListener('timeupdate', handleTimeUpdate)
+        audio.removeEventListener('play', handlePlay)
+        audio.removeEventListener('playing', handlePlaying)
       }
     }
-  }, [currentScene, ttsAudio.isPlaying])
+  }, [currentScene, currentScreen])
 
   const activeSubtitle = useMemo(() => {
-    if (!currentSceneData || !currentSceneData.subtitles || currentSceneData.subtitles.length === 0) {
+    if (!currentScreenData || !currentScreenData.subtitle) {
       return null
     }
 
-    const sceneSubtitles = currentSceneData.subtitles
-    const subtitleTime = ttsAudio.isPlaying && audioTimeRef.current > 0 ? audioTimeRef.current : sceneTime
+    const subtitle = currentScreenData.subtitle
+    
+    if (isPlaying && ttsAudio.isPlaying && audioElementRef.current && !audioElementRef.current.paused) {
+      const currentAudioTime = audioTimeRef.current
+      
+      if (currentAudioTime <= 0) {
+        return null
+      }
 
-    const found = sceneSubtitles.find(
-      (subtitle: Subtitle) =>
-        subtitleTime >= subtitle.startTime && subtitleTime <= subtitle.endTime
-    )
+      if (currentAudioTime >= subtitle.startTime && currentAudioTime <= subtitle.endTime) {
+        return subtitle
+      }
+    } else if (displayedSubtitle && displayedSubtitle.id === subtitle.id) {
+      return displayedSubtitle
+    }
 
-    return found || null
-  }, [currentSceneData, sceneTime, audioTime, ttsAudio.isPlaying])
+    return null
+  }, [currentScreenData, audioTime, ttsAudio.isPlaying, isPlaying, currentScene, currentScreen, scenes, displayedSubtitle])
 
   useEffect(() => {
-    if (currentScene !== lastSceneRef.current) {
+    if (currentScene !== lastSceneRef.current || currentScreen !== lastScreenRef.current) {
       lastSceneRef.current = currentScene
+      lastScreenRef.current = currentScreen
       lastSubtitleIdRef.current = null
       setDisplayedSubtitle(null)
       globalSubtitleInstance = null
+      cumulativeTimeRef.current = 0
     }
-  }, [currentScene])
+  }, [currentScene, currentScreen])
 
   useEffect(() => {
     if (activeSubtitle) {
-      const subtitleKey = `${currentScene}-${activeSubtitle.id}`
-      if (activeSubtitle.id !== lastSubtitleIdRef.current) {
-        if (globalSubtitleInstance !== subtitleKey) {
-          globalSubtitleInstance = subtitleKey
-          lastSubtitleIdRef.current = activeSubtitle.id
-          setDisplayedSubtitle(activeSubtitle)
-          setCurrentSubtitle(activeSubtitle)
-        }
+      const subtitleKey = `${currentScene}-${currentScreen}-${activeSubtitle.id}`
+      if (activeSubtitle.id !== lastSubtitleIdRef.current && globalSubtitleInstance !== subtitleKey) {
+        globalSubtitleInstance = subtitleKey
+        lastSubtitleIdRef.current = activeSubtitle.id
+        setDisplayedSubtitle(activeSubtitle)
+        setCurrentSubtitle(activeSubtitle)
       }
     } else {
       if (lastSubtitleIdRef.current !== null) {
@@ -92,13 +127,13 @@ export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRen
         globalSubtitleInstance = null
       }
     }
-  }, [activeSubtitle, currentScene, setCurrentSubtitle])
+  }, [activeSubtitle, currentScene, currentScreen, setCurrentSubtitle])
 
   if (!displayedSubtitle) {
     return null
   }
 
-  if (globalSubtitleInstance !== `${currentScene}-${displayedSubtitle.id}`) {
+  if (globalSubtitleInstance !== `${currentScene}-${currentScreen}-${displayedSubtitle.id}`) {
     return null
   }
 
@@ -112,7 +147,7 @@ export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRen
 
   return (
     <div
-      key={`subtitle-${displayedSubtitle.id}-${currentScene}-${instanceIdRef.current}`}
+      key={`subtitle-${displayedSubtitle.id}-${currentScene}-${currentScreen}-${instanceIdRef.current}`}
       className={`absolute left-1/2 transform -translate-x-1/2 ${positionClasses[position]} z-30 transition-opacity duration-300`}
       style={{
         opacity: displayedSubtitle ? 1 : 0,

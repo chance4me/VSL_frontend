@@ -35,22 +35,26 @@ export interface AstrologyData {
   chartImageUrl: string;
 }
 
+export interface Screen {
+  screenId: string;
+  subtitle: Subtitle;
+  audioUrl?: string;
+  duration?: number;
+  isLoaded?: boolean;
+  isLoading?: boolean;
+  error?: string;
+  retryCount?: number;
+}
+
 export interface Scene {
   id: string;
-  name: string;
-  duration: number;
-  backgroundImage?: string;
-  components: SceneComponent[];
-  audio: {
-    ttsAudioUrl?: string;
-    backgroundMusicUrl?: string;
-    backgroundMusicVolume: number;
-  };
-  subtitles: Subtitle[];
   transitions: {
     enter: 'fade' | 'slide' | 'zoom';
     exit: 'fade' | 'slide' | 'zoom';
   };
+  duration?: number;
+  screens?: Screen[];
+  subtitles?: Subtitle[];
 }
 
 export interface SceneComponent {
@@ -75,14 +79,21 @@ export interface Subtitle {
   startTime: number;
   endTime: number;
   position?: 'bottom' | 'top' | 'center';
+  words?: Array<{
+    text: string;
+    startTime: number;
+    endTime: number;
+  }>;
 }
 
 export interface VSLState {
   currentScene: number;
+  currentScreen: number;
   scenes: Scene[];
   isPlaying: boolean;
   currentTime: number;
   currentSubtitle: Subtitle | null;
+  subtitleContent: Record<string, { screens: Array<{ screenId: string; subtitle: Subtitle }> }> | null;
 }
 
 export interface AudioState {
@@ -99,4 +110,6 @@ export interface AudioState {
     sceneStartTime: number;
     currentTime: number;
   };
+  sceneAudioReady: Record<string, boolean>;
+  screenAudioReady: Record<string, boolean>;
 }

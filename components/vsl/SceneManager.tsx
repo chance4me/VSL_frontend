@@ -1,63 +1,54 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useVSLStore } from '@/store/vslStore'
 import type { Scene } from '@/lib/types/vsl.types'
-import Scene1Opening from '@/components/scenes/Scene1Opening'
-import Scene2SunSign from '@/components/scenes/Scene2SunSign'
-import Scene3RisingSign from '@/components/scenes/Scene3RisingSign'
-import Scene4MoonSign from '@/components/scenes/Scene4MoonSign'
-import Scene5Concern from '@/components/scenes/Scene5Concern'
-import Scene6Closing from '@/components/scenes/Scene6Closing'
 import SubtitleRenderer from './SubtitleRenderer'
-import AudioController from './AudioController'
+import ScreenAudioPlayer from './ScreenAudioPlayer'
 
 interface SceneManagerProps {
   scenes: Scene[]
   currentSceneIndex: number
+  currentScreenIndex: number
   isPlaying: boolean
   currentTime: number
   onPlay: () => void
   onPause: () => void
 }
 
+const BACKGROUND_IMAGE = '/images/backgrounds/main-background.jpg'
+
 export default function SceneManager({
-  scenes,
+  scenes: scenesProp,
   currentSceneIndex,
+  currentScreenIndex,
   isPlaying,
   currentTime,
   onPlay,
   onPause,
 }: SceneManagerProps) {
-  const { nextScene, setCurrentScene } = useVSLStore()
+  const { scenes, nextScreen, setCurrentScreen } = useVSLStore()
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const lastSceneIndexRef = useRef<number>(-1)
 
-  const currentScene = scenes[currentSceneIndex]
-  const previousScenesDuration = scenes.slice(0, currentSceneIndex).reduce((acc, s) => acc + s.duration, 0)
-  const sceneSpecificTime = Math.max(0, currentTime - previousScenesDuration)
+  const scenesToUse = scenes.length > 0 ? scenes : scenesProp
+  const currentScene = scenesToUse[currentSceneIndex]
+  const currentScreenData = currentScene?.screens?.[currentScreenIndex]
+  const previousScenesDuration = scenes.slice(0, currentSceneIndex).reduce((acc, s) => acc + (s.duration || 0), 0)
+  const previousScreensDuration = currentScene?.screens?.slice(0, currentScreenIndex).reduce((acc, s) => acc + (s.duration || 0), 0) || 0
+  const sceneSpecificTime = Math.max(0, currentTime - previousScenesDuration - previousScreensDuration)
 
   useEffect(() => {
-    if (!isPlaying || !currentScene) return
-
-    // Pause Scene 1 at 18 seconds to wait for START button click
-    if (currentScene.id === 'scene1-opening' && sceneSpecificTime >= 18) {
-      onPause()
-      return
+    const isSceneChange = lastSceneIndexRef.current !== currentSceneIndex
+    if (isSceneChange) {
+      lastSceneIndexRef.current = currentSceneIndex
+      setIsTransitioning(true)
+      setTimeout(() => {
+        setIsTransitioning(false)
+      }, 500)
     }
+  }, [currentSceneIndex])
 
-    const sceneDuration = currentScene.duration
-    if (sceneSpecificTime >= sceneDuration && !isTransitioning) {
-      if (currentSceneIndex < scenes.length - 1) {
-        setIsTransitioning(true)
-        setTimeout(() => {
-          nextScene()
-          setIsTransitioning(false)
-        }, 500)
-      } else {
-        onPause()
-      }
-    }
-  }, [sceneSpecificTime, currentScene, currentSceneIndex, scenes.length, isPlaying, isTransitioning, nextScene, onPause])
 
   if (!currentScene) {
     return (
@@ -87,110 +78,49 @@ export default function SceneManager({
   const enterTransition = getTransitionClass(currentScene.transitions.enter)
 
   return (
-    <div className="relative w-full h-screen overflow-hidden">
-      {currentScene.backgroundImage && (
-        <div
-          className={`absolute inset-0 bg-cover bg-center ${enterTransition}`}
-          style={{
-            backgroundImage: `url(${currentScene.backgroundImage})`,
-          }}
-        />
-      )}
-      
-      <div className={`absolute inset-0 bg-black/30 ${enterTransition}`} />
+    <div
+      className={`relative w-full h-screen overflow-hidden ${enterTransition}`}
+      style={{
+        backgroundImage: `url(${BACKGROUND_IMAGE})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+      }}
+    >
+      <div className="absolute inset-0 bg-black/40" />
 
-      <div className={`relative z-10 w-full h-full ${enterTransition}`}>
-        {currentScene.id === 'scene1-opening' && (
-          <Scene1Opening sceneTime={sceneSpecificTime} onStart={onPlay} />
-        )}
-        
-        {currentScene.id === 'scene2-sun-sign' && (
-          <Scene2SunSign sceneTime={sceneSpecificTime} />
-        )}
-        
-        {currentScene.id === 'scene3-rising-sign' && (
-          <Scene3RisingSign sceneTime={sceneSpecificTime} />
-        )}
-        
-        {currentScene.id === 'scene4-moon-sign' && (
-          <Scene4MoonSign sceneTime={sceneSpecificTime} />
-        )}
-        
-        {currentScene.id === 'scene5-concern' && (
-          <Scene5Concern sceneTime={sceneSpecificTime} />
-        )}
-        
-        {currentScene.id === 'scene6-closing' && (
-          <Scene6Closing sceneTime={sceneSpecificTime} />
-        )}
-        
-        {currentScene.id !== 'scene1-opening' && currentScene.id !== 'scene2-sun-sign' && currentScene.id !== 'scene3-rising-sign' && currentScene.id !== 'scene4-moon-sign' && currentScene.id !== 'scene5-concern' && currentScene.id !== 'scene6-closing' && (
-          <div className="w-full h-full flex items-center justify-center">
-            <div className="text-center">
-              <h2 className="text-4xl font-bold text-gradient mb-4">
-                {currentScene.name}
-              </h2>
-              <p className="text-foreground/70 mb-8">
-                Scene {currentSceneIndex + 1} of {scenes.length}
-              </p>
-              
-              <div className="flex gap-4 justify-center">
-                {!isPlaying ? (
-                  <button
-                    onClick={onPlay}
-                    className="px-6 py-3 bg-cosmic-primary text-white rounded-lg hover:bg-cosmic-primary/80 transition-colors"
-                  >
-                    Play
-                  </button>
-                ) : (
-                  <button
-                    onClick={onPause}
-                    className="px-6 py-3 bg-cosmic-secondary text-white rounded-lg hover:bg-cosmic-secondary/80 transition-colors"
-                  >
-                    Pause
-                  </button>
-                )}
-              </div>
-
-              <div className="mt-8">
-                <p className="text-foreground/60 text-sm mb-2">
-                  Scene Time: {sceneSpecificTime.toFixed(1)}s / {currentScene.duration}s
-                </p>
-                <p className="text-foreground/50 text-xs">
-                  Total Time: {currentTime.toFixed(1)}s
-                </p>
-                <div className="mt-2 w-64 h-1 bg-cosmic-light rounded-full overflow-hidden mx-auto">
-                  <div
-                    className="h-full bg-cosmic-primary transition-all duration-100"
-                    style={{
-                      width: `${Math.min(100, (sceneSpecificTime / currentScene.duration) * 100)}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-      
       <div className="absolute top-4 left-4 z-20">
         <button
           onClick={isPlaying ? onPause : onPlay}
-          className="bg-cosmic-primary hover:bg-cosmic-primary/80 text-white px-6 py-3 rounded-lg transition-colors flex items-center gap-2 shadow-lg"
+          className="bg-black/80 hover:bg-black/90 px-4 py-3 rounded-lg border border-cosmic-primary/30 transition-colors"
         >
           {isPlaying ? (
             <>
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M6 4h4v12H6V4zm4 0h4v12h-4V4z" />
+              <svg
+                className="w-6 h-6 text-foreground"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z"
+                  clipRule="evenodd"
+                />
               </svg>
-              <span className="text-sm font-medium">Pause</span>
             </>
           ) : (
             <>
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M6 4l8 6-8 6V4z" />
+              <svg
+                className="w-6 h-6 text-foreground"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                  clipRule="evenodd"
+                />
               </svg>
-              <span className="text-sm font-medium">Play</span>
             </>
           )}
         </button>
@@ -199,16 +129,39 @@ export default function SceneManager({
       <div className="absolute top-4 right-4 z-20 bg-black/80 px-4 py-3 rounded-lg border border-cosmic-primary/30">
         <div className="space-y-1">
           <p className="text-foreground text-sm font-semibold">
-            Scene: {sceneSpecificTime.toFixed(1)}s / {currentScene.duration}s
+            Scene: {currentSceneIndex + 1} | Screen: {currentScreenIndex + 1}
           </p>
           <p className="text-foreground/70 text-xs">
-            Total: {currentTime.toFixed(1)}s
+            Time: {sceneSpecificTime.toFixed(1)}s
           </p>
         </div>
       </div>
 
-      <AudioController sceneId={currentScene.id} sceneTime={sceneSpecificTime} />
-      <SubtitleRenderer currentTime={currentTime} sceneTime={sceneSpecificTime} />
+      {currentScreenData ? (
+        <>
+          {currentScreenData.audioUrl ? (
+            <ScreenAudioPlayer
+              sceneId={currentScene.id}
+              screenId={currentScreenData.screenId}
+              screenData={currentScreenData}
+              sceneTime={sceneSpecificTime}
+            />
+          ) : (
+            <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-30">
+              <div className="bg-black/80 px-6 py-4 rounded-lg">
+                <p className="text-white text-sm">Loading audio for this screen...</p>
+              </div>
+            </div>
+          )}
+          <SubtitleRenderer currentTime={currentTime} sceneTime={sceneSpecificTime} />
+        </>
+      ) : (
+        <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-30">
+          <div className="bg-black/80 px-6 py-4 rounded-lg">
+            <p className="text-white text-sm">No screen data available</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

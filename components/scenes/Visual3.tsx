@@ -20,9 +20,7 @@ export default function Visual3({ sceneTime }: Visual3Props) {
   }, [sceneTime])
 
   const handleStart = () => {
-    // START button advances to next scene (Scene 2) and resumes playback
-    nextScene()
-    // Resume playback after advancing to next scene
+    // START button starts Scene 1 playback
     const { playScene } = useVSLStore.getState()
     playScene()
   }
