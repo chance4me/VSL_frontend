@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useVSLStore } from '@/store/vslStore'
 import type { Scene } from '@/lib/types/vsl.types'
 import Scene1Opening from '@/components/scenes/Scene1Opening'
+import Scene2SunSign from '@/components/scenes/Scene2SunSign'
 import SubtitleRenderer from './SubtitleRenderer'
 
 interface SceneManagerProps {
@@ -98,7 +99,11 @@ export default function SceneManager({
           <Scene1Opening sceneTime={sceneSpecificTime} onStart={onPlay} />
         )}
         
-        {currentScene.id !== 'scene1-opening' && (
+        {currentScene.id === 'scene2-sun-sign' && (
+          <Scene2SunSign sceneTime={sceneSpecificTime} />
+        )}
+        
+        {currentScene.id !== 'scene1-opening' && currentScene.id !== 'scene2-sun-sign' && (
           <div className="w-full h-full flex items-center justify-center">
             <div className="text-center">
               <h2 className="text-4xl font-bold text-gradient mb-4">

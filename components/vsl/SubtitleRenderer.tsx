@@ -1,7 +1,7 @@
 'use client'
 
 import { useVSLStore } from '@/store/vslStore'
-import { useMemo, useEffect } from 'react'
+import { useMemo, useEffect, useRef, useState } from 'react'
 import type { Subtitle } from '@/lib/types/vsl.types'
 
 interface SubtitleRendererProps {
@@ -9,11 +9,16 @@ interface SubtitleRendererProps {
   sceneTime: number
 }
 
+let globalSubtitleInstance: string | null = null
+
 export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRendererProps) {
-  const { scenes, currentScene, currentSubtitle, setCurrentSubtitle } = useVSLStore()
+  const { scenes, currentScene, setCurrentSubtitle } = useVSLStore()
+  const [displayedSubtitle, setDisplayedSubtitle] = useState<Subtitle | null>(null)
+  const lastSubtitleIdRef = useRef<string | null>(null)
+  const lastSceneRef = useRef<number>(-1)
+  const instanceIdRef = useRef<string>(`subtitle-${Math.random().toString(36).substr(2, 9)}`)
 
   const currentSceneData = scenes[currentScene]
-  const previousScenesDuration = scenes.slice(0, currentScene).reduce((acc, s) => acc + s.duration, 0)
 
   const activeSubtitle = useMemo(() => {
     if (!currentSceneData || !currentSceneData.subtitles || currentSceneData.subtitles.length === 0) {
@@ -32,22 +37,44 @@ export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRen
   }, [currentSceneData, sceneTime])
 
   useEffect(() => {
-    if (activeSubtitle) {
-      console.log('Active subtitle:', activeSubtitle.text, 'at time:', sceneTime)
+    if (currentScene !== lastSceneRef.current) {
+      lastSceneRef.current = currentScene
+      lastSubtitleIdRef.current = null
+      setDisplayedSubtitle(null)
+      globalSubtitleInstance = null
     }
-  }, [activeSubtitle, sceneTime])
+  }, [currentScene])
 
   useEffect(() => {
-    if (activeSubtitle !== currentSubtitle) {
-      setCurrentSubtitle(activeSubtitle)
+    if (activeSubtitle) {
+      const subtitleKey = `${currentScene}-${activeSubtitle.id}`
+      if (activeSubtitle.id !== lastSubtitleIdRef.current) {
+        if (globalSubtitleInstance !== subtitleKey) {
+          globalSubtitleInstance = subtitleKey
+          lastSubtitleIdRef.current = activeSubtitle.id
+          setDisplayedSubtitle(activeSubtitle)
+          setCurrentSubtitle(activeSubtitle)
+        }
+      }
+    } else {
+      if (lastSubtitleIdRef.current !== null) {
+        lastSubtitleIdRef.current = null
+        setDisplayedSubtitle(null)
+        setCurrentSubtitle(null)
+        globalSubtitleInstance = null
+      }
     }
-  }, [activeSubtitle, currentSubtitle, setCurrentSubtitle])
+  }, [activeSubtitle, currentScene, setCurrentSubtitle])
 
-  if (!activeSubtitle) {
+  if (!displayedSubtitle) {
     return null
   }
 
-  const position = activeSubtitle.position || 'bottom'
+  if (globalSubtitleInstance !== `${currentScene}-${displayedSubtitle.id}`) {
+    return null
+  }
+
+  const position = displayedSubtitle.position || 'bottom'
 
   const positionClasses = {
     bottom: 'bottom-20',
@@ -57,11 +84,12 @@ export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRen
 
   return (
     <div
+      key={`subtitle-${displayedSubtitle.id}-${currentScene}-${instanceIdRef.current}`}
       className={`absolute left-1/2 transform -translate-x-1/2 ${positionClasses[position]} z-30 animate-fade-in`}
     >
       <div className="bg-black/80 px-6 py-4 rounded-lg max-w-3xl mx-auto backdrop-blur-sm border border-cosmic-primary/20">
         <p className="text-white text-lg md:text-xl text-center leading-relaxed">
-          {activeSubtitle.text}
+          {displayedSubtitle.text}
         </p>
       </div>
     </div>

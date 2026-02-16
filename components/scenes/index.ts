@@ -7,3 +7,4 @@ export { default as Scene6Closing } from './Scene6Closing';
 export { default as Visual1 } from './Visual1';
 export { default as Visual2 } from './Visual2';
 export { default as Visual3 } from './Visual3';
+export { default as Visual4 } from './Visual4';

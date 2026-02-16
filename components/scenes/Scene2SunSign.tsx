@@ -1,10 +1,25 @@
 'use client'
 
-export default function Scene2SunSign() {
+import { useVSLStore } from '@/store/vslStore'
+import Visual4 from './Visual4'
+
+interface Scene2SunSignProps {
+  sceneTime: number
+}
+
+export default function Scene2SunSign({ sceneTime }: Scene2SunSignProps) {
+  const { scenes, currentScene } = useVSLStore()
+  const currentSceneData = scenes[currentScene]
+
+  if (!currentSceneData || currentSceneData.id !== 'scene2-sun-sign') {
+    return null
+  }
+
   return (
-    <div>
-      <p className="text-foreground/80">Scene 2: Sun Sign Reading</p>
-      <p className="text-foreground/60 text-sm">To be implemented in Step 21</p>
+    <div className="relative w-full h-full">
+      <div className="absolute inset-0 bg-black/40" />
+
+      <Visual4 sceneTime={sceneTime} />
     </div>
   )
 }

@@ -208,14 +208,50 @@ function generateSceneSequence(userData: any, astrologyData: any): Scene[] {
     {
       id: 'scene2-sun-sign',
       name: `Sun Sign: ${sunSign}`,
-      duration: 7,
+      duration: 35,
       backgroundImage: '/images/backgrounds/main-background.jpg',
       components: [],
       audio: {
         backgroundMusicUrl: '/audio/background-music.mp3',
         backgroundMusicVolume: 0.2,
       },
-      subtitles: [],
+      subtitles: [
+        {
+          id: 'subtitle-sun-1',
+          text: 'First, let\'s start with your Sun sign.',
+          startTime: 0,
+          endTime: 3,
+          position: 'bottom',
+        },
+        {
+          id: 'subtitle-sun-2',
+          text: 'Your Sun sign is calculated by determining the exact position of the Sun at the moment you were born.',
+          startTime: 3,
+          endTime: 8,
+          position: 'bottom',
+        },
+        {
+          id: 'subtitle-sun-3',
+          text: `On ${userData?.dateOfBirth ? new Date(userData.dateOfBirth).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '[DOB]'}, at ${userData?.timeOfBirth || '[TOB]'} in your ${userData?.birthLocation?.name || '[COB]'}, your Sun was in ${sunSign}.`,
+          startTime: 8,
+          endTime: 15,
+          position: 'bottom',
+        },
+        {
+          id: 'subtitle-sun-4',
+          text: `As a ${sunSign} Sun, you're intuitive, compassionate, and deeply sensitive. But in astrology, this placement much deeper than those surface traits.`,
+          startTime: 15,
+          endTime: 22,
+          position: 'bottom',
+        },
+        {
+          id: 'subtitle-sun-5',
+          text: `There's a part of you that very few people truly understand, ${userData?.name || '[NAME]'}. A complexity beneath the surface that even those closest to you don't fully grasp.`,
+          startTime: 22,
+          endTime: 30,
+          position: 'bottom',
+        },
+      ],
       transitions: {
         enter: 'fade',
         exit: 'fade',
