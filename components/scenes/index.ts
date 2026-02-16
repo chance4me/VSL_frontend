@@ -4,3 +4,6 @@ export { default as Scene3RisingSign } from './Scene3RisingSign';
 export { default as Scene4MoonSign } from './Scene4MoonSign';
 export { default as Scene5Concern } from './Scene5Concern';
 export { default as Scene6Closing } from './Scene6Closing';
+export { default as Visual1 } from './Visual1';
+export { default as Visual2 } from './Visual2';
+export { default as Visual3 } from './Visual3';

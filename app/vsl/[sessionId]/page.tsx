@@ -1,32 +1,44 @@
 'use client'
 
-import { useParams } from 'next/navigation';
+import { useParams } from 'next/navigation'
+import { useEffect } from 'react'
+import { useVSLStore } from '@/store/vslStore'
+import { apiClient } from '@/lib/api/client'
+import VSLPlayer from '@/components/vsl/VSLPlayer'
 
 export default function VSLPage() {
-  const params = useParams();
-  const sessionId = params.sessionId as string;
+  const params = useParams()
+  const sessionId = params.sessionId as string
+  const { userData, astrologyData, setUserData, setAstrologyData } = useVSLStore()
 
-  return (
-    <main className="min-h-screen bg-cosmic-dark">
-      <div className="container mx-auto p-8">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gradient mb-4">
-            Your Personalized VSL Experience
-          </h1>
-          <p className="text-foreground/70">
-            Session ID: {sessionId}
-          </p>
-        </div>
-        
-        <div className="bg-cosmic-light p-8 rounded-lg">
-          <p className="text-foreground/80 text-center">
-            VSL player will be implemented in Step 16-17
-          </p>
-          <p className="text-foreground/60 text-center mt-4 text-sm">
-            This page will display the personalized astrology VSL experience
-          </p>
-        </div>
-      </div>
-    </main>
-  )
+  useEffect(() => {
+    const fetchSessionData = async () => {
+      try {
+        const sessionResponse = await apiClient.get<{
+          success: boolean
+          data: {
+            userData: any
+            astrologyData: any
+          }
+        }>(`/api/session/${sessionId}`)
+
+        if (sessionResponse.success && sessionResponse.data) {
+          if (sessionResponse.data.userData) {
+            setUserData(sessionResponse.data.userData)
+          }
+          if (sessionResponse.data.astrologyData) {
+            setAstrologyData(sessionResponse.data.astrologyData)
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch session data:', error)
+      }
+    }
+
+    if (sessionId && (!userData || !astrologyData)) {
+      fetchSessionData()
+    }
+  }, [sessionId, userData, astrologyData, setUserData, setAstrologyData])
+
+  return <VSLPlayer sessionId={sessionId} />
 }

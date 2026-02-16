@@ -113,9 +113,10 @@ export const useVSLStore = create<VSLStore>()(
       },
       
       nextScene: () => {
-        const { currentScene, scenes } = get();
+        const { currentScene, scenes, currentTime } = get();
         if (currentScene < scenes.length - 1) {
-          set({ currentScene: currentScene + 1, currentTime: 0 });
+          const previousScenesDuration = scenes.slice(0, currentScene + 1).reduce((acc, s) => acc + s.duration, 0);
+          set({ currentScene: currentScene + 1, currentTime: previousScenesDuration });
         }
       },
       
