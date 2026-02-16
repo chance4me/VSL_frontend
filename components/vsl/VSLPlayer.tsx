@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useVSLStore } from '@/store/vslStore'
 import type { Scene } from '@/lib/types/vsl.types'
 import SceneManager from './SceneManager'
+import BackgroundMusic from './BackgroundMusic'
 
 interface VSLPlayerProps {
   sessionId: string
@@ -106,6 +107,7 @@ export default function VSLPlayer({ sessionId }: VSLPlayerProps) {
 
   return (
     <div className="relative min-h-screen bg-cosmic-dark overflow-hidden">
+      <BackgroundMusic />
       <SceneManager
         scenes={scenes}
         currentSceneIndex={currentScene}

@@ -10,6 +10,7 @@ import Scene4MoonSign from '@/components/scenes/Scene4MoonSign'
 import Scene5Concern from '@/components/scenes/Scene5Concern'
 import Scene6Closing from '@/components/scenes/Scene6Closing'
 import SubtitleRenderer from './SubtitleRenderer'
+import AudioController from './AudioController'
 
 interface SceneManagerProps {
   scenes: Scene[]
@@ -206,6 +207,7 @@ export default function SceneManager({
         </div>
       </div>
 
+      <AudioController sceneId={currentScene.id} sceneTime={sceneSpecificTime} />
       <SubtitleRenderer currentTime={currentTime} sceneTime={sceneSpecificTime} />
     </div>
   )
