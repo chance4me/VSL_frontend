@@ -8,3 +8,6 @@ export { default as Visual1 } from './Visual1';
 export { default as Visual2 } from './Visual2';
 export { default as Visual3 } from './Visual3';
 export { default as Visual4 } from './Visual4';
+export { default as Visual5 } from './Visual5';
+export { default as Visual6 } from './Visual6';
+export { default as Visual7 } from './Visual7';

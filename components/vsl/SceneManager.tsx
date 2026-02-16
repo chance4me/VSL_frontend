@@ -5,6 +5,10 @@ import { useVSLStore } from '@/store/vslStore'
 import type { Scene } from '@/lib/types/vsl.types'
 import Scene1Opening from '@/components/scenes/Scene1Opening'
 import Scene2SunSign from '@/components/scenes/Scene2SunSign'
+import Scene3RisingSign from '@/components/scenes/Scene3RisingSign'
+import Scene4MoonSign from '@/components/scenes/Scene4MoonSign'
+import Scene5Concern from '@/components/scenes/Scene5Concern'
+import Scene6Closing from '@/components/scenes/Scene6Closing'
 import SubtitleRenderer from './SubtitleRenderer'
 
 interface SceneManagerProps {
@@ -103,7 +107,23 @@ export default function SceneManager({
           <Scene2SunSign sceneTime={sceneSpecificTime} />
         )}
         
-        {currentScene.id !== 'scene1-opening' && currentScene.id !== 'scene2-sun-sign' && (
+        {currentScene.id === 'scene3-rising-sign' && (
+          <Scene3RisingSign sceneTime={sceneSpecificTime} />
+        )}
+        
+        {currentScene.id === 'scene4-moon-sign' && (
+          <Scene4MoonSign sceneTime={sceneSpecificTime} />
+        )}
+        
+        {currentScene.id === 'scene5-concern' && (
+          <Scene5Concern sceneTime={sceneSpecificTime} />
+        )}
+        
+        {currentScene.id === 'scene6-closing' && (
+          <Scene6Closing sceneTime={sceneSpecificTime} />
+        )}
+        
+        {currentScene.id !== 'scene1-opening' && currentScene.id !== 'scene2-sun-sign' && currentScene.id !== 'scene3-rising-sign' && currentScene.id !== 'scene4-moon-sign' && currentScene.id !== 'scene5-concern' && currentScene.id !== 'scene6-closing' && (
           <div className="w-full h-full flex items-center justify-center">
             <div className="text-center">
               <h2 className="text-4xl font-bold text-gradient mb-4">

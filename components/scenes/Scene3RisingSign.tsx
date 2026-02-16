@@ -1,10 +1,25 @@
 'use client'
 
-export default function Scene3RisingSign() {
+import { useVSLStore } from '@/store/vslStore'
+import Visual5 from './Visual5'
+
+interface Scene3RisingSignProps {
+  sceneTime: number
+}
+
+export default function Scene3RisingSign({ sceneTime }: Scene3RisingSignProps) {
+  const { scenes, currentScene } = useVSLStore()
+  const currentSceneData = scenes[currentScene]
+
+  if (!currentSceneData || currentSceneData.id !== 'scene3-rising-sign') {
+    return null
+  }
+
   return (
-    <div>
-      <p className="text-foreground/80">Scene 3: Rising Sign Reading</p>
-      <p className="text-foreground/60 text-sm">To be implemented in Step 22</p>
+    <div className="relative w-full h-full">
+      <div className="absolute inset-0 bg-black/40" />
+
+      <Visual5 sceneTime={sceneTime} />
     </div>
   )
 }

@@ -1,10 +1,30 @@
 'use client'
 
-export default function Scene4MoonSign() {
+import { useVSLStore } from '@/store/vslStore'
+import Visual6 from './Visual6'
+import Visual7 from './Visual7'
+
+interface Scene4MoonSignProps {
+  sceneTime: number
+}
+
+export default function Scene4MoonSign({ sceneTime }: Scene4MoonSignProps) {
+  const { scenes, currentScene } = useVSLStore()
+  const currentSceneData = scenes[currentScene]
+
+  if (!currentSceneData || currentSceneData.id !== 'scene4-moon-sign') {
+    return null
+  }
+
   return (
-    <div>
-      <p className="text-foreground/80">Scene 4: Moon Sign Reading</p>
-      <p className="text-foreground/60 text-sm">To be implemented in Step 23</p>
+    <div className="relative w-full h-full">
+      <div className="absolute inset-0 bg-black/40" />
+
+      <Visual6 sceneTime={sceneTime} />
+      
+      {sceneTime >= 60 && (
+        <Visual7 sceneTime={sceneTime} />
+      )}
     </div>
   )
 }
