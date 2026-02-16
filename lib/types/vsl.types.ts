@@ -1,6 +1,6 @@
 export type Concern = 'work' | 'finance' | 'love' | 'general';
 
-export type Gender = 'male' | 'female' | 'other';
+export type Gender = 'male' | 'female';
 
 export interface BirthLocation {
   name: string;

@@ -20,7 +20,6 @@ export default function Step3Concern({
   const genders: { value: Gender; label: string }[] = [
     { value: 'male', label: 'Male' },
     { value: 'female', label: 'Female' },
-    { value: 'other', label: 'Other' },
   ];
 
   const concerns: { value: Concern; label: string }[] = [
@@ -36,7 +35,7 @@ export default function Step3Concern({
         <label className="block text-foreground mb-4 font-semibold">
           Your Gender <span className="text-red-400">*</span>
         </label>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-4">
           {genders.map((g) => (
             <button
               key={g.value}

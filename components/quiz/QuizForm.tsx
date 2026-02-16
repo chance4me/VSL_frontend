@@ -20,7 +20,7 @@ export default function QuizForm() {
     dateOfBirth: userData?.dateOfBirth || '',
     timeOfBirth: userData?.timeOfBirth || '',
     birthLocation: userData?.birthLocation || { name: '', lat: 0, lng: 0 },
-    gender: userData?.gender || 'other',
+    gender: userData?.gender || 'male',
     concern: userData?.concern || 'general',
   });
   const [errors, setErrors] = useState<{

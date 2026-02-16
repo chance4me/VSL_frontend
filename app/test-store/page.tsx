@@ -28,7 +28,7 @@ export default function TestStore() {
         lng: -74.0060,
         timezone: '-5',
       },
-      gender: 'other',
+      gender: 'male',
       concern: 'finance',
     });
   };
