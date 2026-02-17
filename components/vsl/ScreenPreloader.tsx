@@ -102,7 +102,6 @@ export default function ScreenPreloader() {
         })
         
         setScreenAudioReady(screenKey, true)
-        console.log(`[ScreenPreloader] Successfully loaded screen ${sceneId}-${screenId} on attempt ${attemptNumber}`)
         return true
       } else {
         throw new Error(result.error?.message || 'Unknown error')
@@ -112,7 +111,6 @@ export default function ScreenPreloader() {
       
       if (attemptNumber < MAX_RETRIES) {
         const delay = 1000 * attemptNumber
-        console.log(`[ScreenPreloader] Retrying screen ${sceneId}-${screenId} in ${delay}ms... (attempt ${attemptNumber + 1}/${MAX_RETRIES})`)
         await new Promise(resolve => setTimeout(resolve, delay))
         return loadScreenAudio(sceneId, screenId, subtitleText, attemptNumber + 1)
       } else {

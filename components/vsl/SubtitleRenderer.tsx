@@ -26,6 +26,7 @@ export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRen
   const currentSceneData = scenes[currentScene]
   const currentScreenData = currentSceneData?.screens?.[currentScreen]
 
+
   useEffect(() => {
     const getAudioElement = () => {
       if (typeof window !== 'undefined' && (window as any).__vslAudioRef) {
@@ -46,34 +47,50 @@ export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRen
       if (audio && !audio.paused) {
         const currentAudioTime = audio.currentTime
         audioTimeRef.current = currentAudioTime
-        if (currentAudioTime > 0) {
+        if (currentAudioTime >= 0) {
           setAudioTime(currentAudioTime)
         }
+        
       }
     }
 
     const handleTimeUpdate = () => updateAudioTime()
     const handlePlay = () => {
+      if (audio && audio.currentTime > 0.1) {
+        audio.currentTime = 0
+      }
       audioTimeRef.current = 0
       cumulativeTimeRef.current = 0
+      setTimeout(() => {
+        updateAudioTime()
+      }, 10)
+    }
+    const handlePlaying = () => {
+      audioTimeRef.current = audio.currentTime
       updateAudioTime()
     }
-    const handlePlaying = () => updateAudioTime()
 
-    const interval = setInterval(updateAudioTime, 50)
+    let interval: NodeJS.Timeout | null = null
+    
+    if (isPlaying && ttsAudio.isPlaying && audio && !audio.paused) {
+      interval = setInterval(updateAudioTime, 50)
+    }
+    
     audio.addEventListener('timeupdate', handleTimeUpdate)
     audio.addEventListener('play', handlePlay)
     audio.addEventListener('playing', handlePlaying)
 
     return () => {
-      clearInterval(interval)
+      if (interval) {
+        clearInterval(interval)
+      }
       if (audio) {
         audio.removeEventListener('timeupdate', handleTimeUpdate)
         audio.removeEventListener('play', handlePlay)
         audio.removeEventListener('playing', handlePlaying)
       }
     }
-  }, [currentScene, currentScreen])
+  }, [currentScene, currentScreen, isPlaying, ttsAudio.isPlaying, currentScreenData])
 
   const activeSubtitle = useMemo(() => {
     if (!currentScreenData || !currentScreenData.subtitle) {
@@ -85,12 +102,12 @@ export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRen
     if (isPlaying && ttsAudio.isPlaying && audioElementRef.current && !audioElementRef.current.paused) {
       const currentAudioTime = audioTimeRef.current
       
-      if (currentAudioTime <= 0) {
-        return null
-      }
-
       if (currentAudioTime >= subtitle.startTime && currentAudioTime <= subtitle.endTime) {
         return subtitle
+      }
+      
+      if (currentAudioTime <= 0 && displayedSubtitle && displayedSubtitle.id === subtitle.id) {
+        return displayedSubtitle
       }
     } else if (displayedSubtitle && displayedSubtitle.id === subtitle.id) {
       return displayedSubtitle
@@ -121,13 +138,25 @@ export default function SubtitleRenderer({ currentTime, sceneTime }: SubtitleRen
       }
     } else {
       if (lastSubtitleIdRef.current !== null) {
-        lastSubtitleIdRef.current = null
-        setDisplayedSubtitle(null)
-        setCurrentSubtitle(null)
-        globalSubtitleInstance = null
+        const currentAudioTime = audioTimeRef.current
+        const currentSubtitle = currentScreenData?.subtitle
+        
+        if (isPlaying && ttsAudio.isPlaying && currentSubtitle) {
+          if (currentAudioTime > currentSubtitle.endTime) {
+            lastSubtitleIdRef.current = null
+            setDisplayedSubtitle(null)
+            setCurrentSubtitle(null)
+            globalSubtitleInstance = null
+          }
+        } else if (!isPlaying || !ttsAudio.isPlaying) {
+          lastSubtitleIdRef.current = null
+          setDisplayedSubtitle(null)
+          setCurrentSubtitle(null)
+          globalSubtitleInstance = null
+        }
       }
     }
-  }, [activeSubtitle, currentScene, currentScreen, setCurrentSubtitle])
+  }, [activeSubtitle, currentScene, currentScreen, setCurrentSubtitle, isPlaying, ttsAudio.isPlaying])
 
   if (!displayedSubtitle) {
     return null

@@ -46,8 +46,11 @@ export default function SceneManager({
       setTimeout(() => {
         setIsTransitioning(false)
       }, 500)
+      
+      if (currentScene?.screens) {
+      }
     }
-  }, [currentSceneIndex])
+  }, [currentSceneIndex, currentScene])
 
 
   if (!currentScene) {

@@ -24,12 +24,6 @@ export default function ScreenAudioPlayer({ sceneId, screenId, screenData, scene
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !screenData.audioUrl) {
-      console.log('[ScreenAudioPlayer] Missing audio or audioUrl:', { 
-        hasAudio: !!audio, 
-        hasAudioUrl: !!screenData.audioUrl,
-        screenId,
-        sceneId 
-      })
       return
     }
 
@@ -37,7 +31,6 @@ export default function ScreenAudioPlayer({ sceneId, screenId, screenData, scene
     const isNewScreen = screenKeyRef.current !== screenKey
 
     if (isNewScreen) {
-      console.log('[ScreenAudioPlayer] New screen detected:', { screenKey, sceneId, screenId })
       screenKeyRef.current = screenKey
       hasStartedRef.current = false
       
@@ -47,6 +40,7 @@ export default function ScreenAudioPlayer({ sceneId, screenId, screenData, scene
       }
       
       audio.src = screenData.audioUrl
+      audio.currentTime = 0
       audio.load()
     }
 
@@ -68,21 +62,15 @@ export default function ScreenAudioPlayer({ sceneId, screenId, screenData, scene
     if (isPlaying && screenKeyRef.current === screenKey) {
       if (!hasStartedRef.current) {
         const startAudio = () => {
-          console.log('[ScreenAudioPlayer] Attempting to start audio:', { 
-            isPlaying, 
-            hasStarted: hasStartedRef.current, 
-            screenKey,
-            audioUrl: screenData.audioUrl 
-          })
           
           const waitForReady = () => {
             if (audio.readyState >= 2 && !hasStartedRef.current && screenKeyRef.current === screenKey) {
+              audio.currentTime = 0
               const playPromise = audio.play()
               if (playPromise !== undefined) {
                 playPromise
                   .then(() => {
                     if (!hasStartedRef.current && screenKeyRef.current === screenKey) {
-                      console.log('[ScreenAudioPlayer] Audio started successfully:', { sceneId, screenId })
                       setTTSAudioPlaying(true)
                       hasStartedRef.current = true
                     }
@@ -110,11 +98,13 @@ export default function ScreenAudioPlayer({ sceneId, screenId, screenData, scene
           startAudio()
         }
       } else if (audio.paused) {
+        if (!hasStartedRef.current) {
+          audio.currentTime = 0
+        }
         const playPromise = audio.play()
         if (playPromise !== undefined) {
           playPromise
             .then(() => {
-              console.log('[ScreenAudioPlayer] Audio resumed from pause:', { sceneId, screenId, currentTime: audio.currentTime })
               setTTSAudioPlaying(true)
             })
             .catch((error) => {
@@ -129,7 +119,6 @@ export default function ScreenAudioPlayer({ sceneId, screenId, screenData, scene
 
     const handleEnded = () => {
       if (screenKeyRef.current === screenKey) {
-        console.log('[ScreenAudioPlayer] Screen audio ended:', { sceneId, screenId })
         setTTSAudioPlaying(false)
         hasStartedRef.current = false
         
