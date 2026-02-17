@@ -84,16 +84,23 @@ export default function ScreenPreloader() {
         const existingScreen = scenes.find(s => s.id === sceneId)?.screens?.find(sc => sc.screenId === screenId)
         const existingSubtitle = existingScreen?.subtitle || subtitleContent?.[sceneId]?.screens?.find(s => s.screenId === screenId)?.subtitle
         
+        const mergedSubtitle: Record<string, any> = {
+          id: existingSubtitle?.id || subtitle.id || `subtitle-${screenId}`,
+          text: existingSubtitle?.text || subtitle.text,
+          startTime: subtitle.startTime || 0,
+          endTime: subtitle.endTime || duration,
+          position: existingSubtitle?.position || subtitle.position || 'bottom',
+          words: subtitle.words || [],
+        }
+        
+        // Preserve layout from the original subtitle template
+        if (existingSubtitle?.layout) {
+          mergedSubtitle.layout = existingSubtitle.layout
+        }
+        
         updateScreenData(sceneId, screenId, {
           audioUrl,
-          subtitle: {
-            id: existingSubtitle?.id || subtitle.id || `subtitle-${screenId}`,
-            text: existingSubtitle?.text || subtitle.text,
-            startTime: subtitle.startTime || 0,
-            endTime: subtitle.endTime || duration,
-            position: existingSubtitle?.position || subtitle.position || 'bottom',
-            words: subtitle.words || [],
-          },
+          subtitle: mergedSubtitle,
           duration,
           isLoaded: true,
           isLoading: false,

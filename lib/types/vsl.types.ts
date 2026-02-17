@@ -73,12 +73,49 @@ export interface SceneComponent {
   };
 }
 
+export interface TextSegment {
+  text: string;
+  style?: {
+    color?: string;
+    fontSize?: string;
+    fontWeight?: 'normal' | 'bold' | 'semibold' | 'medium';
+    fontStyle?: 'normal' | 'italic';
+    letterSpacing?: string;
+    textShadow?: string;
+  };
+  placeholder?: boolean;
+}
+
+export interface BirthInfoColumn {
+  label: string;
+  value: string;
+  placeholder?: boolean;
+}
+
+export interface SubtitleSection {
+  id: string;
+  position: 'top' | 'bottom' | 'center';
+  alignment: 'left' | 'center' | 'right';
+  sectionType?: 'text' | 'birth-info-card';
+  background?: boolean;
+  segments?: TextSegment[];
+  columns?: BirthInfoColumn[];
+  margin?: {
+    top?: string;
+    bottom?: string;
+  };
+}
+
 export interface Subtitle {
   id: string;
   text: string;
   startTime: number;
   endTime: number;
   position?: 'bottom' | 'top' | 'center';
+  layout?: {
+    type: string;
+    sections: SubtitleSection[];
+  };
   words?: Array<{
     text: string;
     startTime: number;
